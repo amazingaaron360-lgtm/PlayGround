@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Halo 2 — VESPER Campaign</title>
+<style>
+:root{--cyan:#72dcff;--amber:#ffc45c;--red:#ff5068;--ink:#09111a}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#05080d;color:#eaf6ff;font-family:"Trebuchet MS",Arial,sans-serif;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}.screen{position:absolute;inset:0;z-index:5}.hidden{display:none!important}.grain{pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0,#0000 3px,#0002 4px)}
+#menu{background:radial-gradient(circle at 72% 35%,#1d5264 0,#0b1b27 28%,#05080d 68%)}#menu:before{content:"";position:absolute;left:-10%;bottom:-25%;width:75%;height:75%;border-radius:50%;background:linear-gradient(155deg,#89a9ad 0 15%,#26343a 16% 22%,#0b1116 23% 60%,#020405 61%);box-shadow:0 0 60px #72dcff44}.logo{position:absolute;top:7%;left:6%;font-size:clamp(42px,8vw,104px);font-weight:900;letter-spacing:-.09em;line-height:.74;text-shadow:0 4px 20px #000}.logo span{display:block;font-size:.43em;letter-spacing:.28em;margin-left:.08em;margin-top:.18em;color:var(--amber)}.menuRight{position:absolute;right:7%;top:21%;width:min(370px,38vw)}.menuTitle{font-size:13px;letter-spacing:.35em;color:#91b0bd;margin-bottom:12px}.missionCard{border-left:2px solid #6e8791;background:linear-gradient(90deg,#18303b99,#0a111880);padding:12px 16px;margin:8px 0;cursor:pointer;transition:.18s}.missionCard:hover,.missionCard.active{border-color:var(--cyan);background:linear-gradient(90deg,#1c4c5cdd,#0a1118bb);transform:translateX(-6px)}.missionCard h3{margin:0;font-size:15px}.missionCard p{margin:5px 0 0;font-size:11px;color:#9fb1ba}.missionCard.locked{opacity:.35;pointer-events:none}.campaignBtns{display:flex;gap:10px;margin-top:16px}.pill{border:1px solid #75909b;background:#0b1720cc;color:#dff7ff;padding:11px 14px;font-weight:bold;font-size:12px;letter-spacing:.1em;cursor:pointer}.pill.primary{background:var(--cyan);color:#061016;border-color:var(--cyan)}
+#hud{pointer-events:none}.topbar{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 4px #000}.topbar .zone{font-size:11px;letter-spacing:.28em;color:#aac3cc}.topbar .objective{font-size:16px;margin-top:3px}.status{position:absolute;left:24px;bottom:24px}.weaponName{font-size:12px;color:#a9bac1}.ammo{font-size:38px;font-weight:bold;text-shadow:0 2px 5px #000}.ammo small{font-size:14px;color:#91aeb8}.bars{width:210px;margin-top:5px}.bar{height:8px;border:1px solid #b9dbe5;background:#1118;transform:skewX(-18deg);margin:5px}.fill{height:100%;background:var(--cyan);transition:.15s}.bar.shield .fill{background:#63d1ff}.bar.health .fill{background:#eab64d}.crosshair{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%)}.crosshair:before,.crosshair:after{content:"";position:absolute;background:#dffaffb8}.crosshair:before{width:24px;height:2px;top:11px}.crosshair:after{height:24px;width:2px;left:11px}.damage{position:absolute;inset:0;box-shadow:inset 0 0 0 red;opacity:0}.notice{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:10px 18px;background:#07131ad9;border:1px solid #88b7c3;color:#dffaff;font-size:13px;letter-spacing:.12em;opacity:0;transition:.25s}.notice.show{opacity:1}
+#pause,#complete,#debrief{position:absolute;inset:0;z-index:8;background:#02070dbb;backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center}.panel{width:min(520px,90vw);border:1px solid #7695a2;background:linear-gradient(135deg,#122431ee,#071019ee);padding:28px;box-shadow:0 20px 80px #000}.panel h2{margin:0 0 18px;font-size:28px}.panel p{color:#aabfc7}.panel .row{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+#touch{display:none}.touchStick,.touchLook{position:absolute;border:1px solid #bdefff55;border-radius:50%;background:#9fd6e322}.touchStick{width:110px;height:110px;left:22px;bottom:38px}.touchLook{width:105px;height:105px;right:22px;bottom:38px}.touchBtn{position:absolute;border:1px solid #bdefff77;border-radius:50%;background:#bfefff20;color:white;text-align:center;font-size:12px}.fire{width:72px;height:72px;right:142px;bottom:58px}.reload{width:54px;height:54px;right:40px;bottom:150px}
+@media(pointer:coarse),(max-width:800px){#touch{display:block}.status{left:12px;bottom:12px}.bars{width:130px}.ammo{font-size:27px}.topbar{top:8px}.topbar .objective{font-size:13px}.menuRight{top:34%;right:4%;width:92vw}.logo{top:5%;left:5%}.missionCard{padding:8px 12px}.crosshair{display:none}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="menu" class="screen"><div class="grain screen"></div><div class="logo">HALO <span>CAMPAIGN</span></div><div class="menuRight"><div class="menuTitle">CAMPAIGN // LEGACY OPS</div><div id="missionList"></div><div class="campaignBtns"><button id="start" class="pill primary">START MISSION</button><button id="resume" class="pill">CONTINUE</button></div></div></div>
+<div id="hud" class="screen hidden"><div class="damage" id="damage"></div><div class="topbar"><div class="zone" id="zone"></div><div class="objective" id="objective"></div></div><div class="crosshair"></div><div class="status"><div class="weaponName" id="weaponName">MA5D ASSAULT RIFLE</div><div class="ammo"><span id="ammo">36</span> <small>/ <span id="reserve">180</span></small></div><div class="bars"><div class="bar shield"><div class="fill" id="shield"></div></div><div class="bar health"><div class="fill" id="health"></div></div></div></div><div class="notice" id="notice"></div></div>
+<div id="pause" class="hidden"><div class="panel"><h2>PAUSED</h2><p>Campaign terminal suspended.</p><div class="row"><button class="pill" id="quit">QUIT TO MENU</button><button class="pill primary" id="continue">RESUME</button></div></div></div>
+<div id="complete" class="hidden"><div class="panel"><h2>MISSION COMPLETE</h2><p id="completeText"></p><div class="row"><button class="pill primary" id="nextMission">NEXT MISSION</button></div></div></div>
+<div id="touch" class="hidden"><div class="touchStick" id="moveStick"></div><div class="touchLook" id="lookStick"></div><div class="touchBtn fire" id="fireBtn">FIRE</div><div class="touchBtn reload" id="reloadBtn">R</div></div>
+<script>
+(() => {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const missions=[
+ {name:'THE HERETIC',zone:'TITAN — PHOBOS ORBIT',objective:'Secure the docking platform',kill:9,enemy:'COVENANT'} ,
+ {name:'CAIRO STATION',zone:'EARTH ORBIT — LOW ALTITUDE',objective:'Clear the station passage',kill:12,enemy:'COVENANT'} ,
+ {name:'OUTSKIRTS',zone:'NEW MOMBASA — NIGHT',objective:'Break through the occupied district',kill:16,enemy:'COVENANT'} ,
+ {name:'THE ORACLE',zone:'DELTA HALO — CONTROL',objective:'Deactivate the security nodes',kill:14,enemy:'FLOOD'} ,
+ {name:'METROPOLIS',zone:'NEW MOMBASA — OLD CITY',objective:'Destroy the Scarab escort',kill:18,enemy:'COVENANT'} ,
+ {name:'THE GREAT JOURNEY',zone:'THE ARK — FINAL ARRAY',objective:'Stop the activation sequence',kill:22,enemy:'COVENANT'}
+];
+let progress=+(localStorage.haloCampaignProgress||0), current=0, mode='menu', paused=false;
+const keys={}, bullets=[], enemies=[], props=[], pickups=[];
+let player={x:180,y:700,r:18,angle:0,hp:100,shield:100,ammo:36,reserve:180,reloading:0,fire:0,sprint:false},cam={x:0,y:0}, time=0, last=0, shake=0, mouse={x:W/2,y:H/2,down:false}, kills=0, extraction=false, completed=false;
+const list=document.getElementById('missionList');
+function renderList(){list.innerHTML='';missions.forEach((m,i)=>{const d=document.createElement('div');d.className='missionCard'+(i>progress?' locked':'')+(i===current?' active':'');d.innerHTML=`<h3>${String(i+1).padStart(2,'0')} // ${m.name}</h3><p>${m.zone}</p>`;d.onclick=()=>{current=i;renderList()};list.appendChild(d)})}renderList();
+function save(){localStorage.haloCampaignProgress=Math.max(progress,completed?current+1:progress)}
+document.getElementById('start').onclick=startMission;document.getElementById('resume').onclick=()=>{current=Math.min(progress,missions.length-1);startMission()};
+document.getElementById('continue').onclick=()=>togglePause(false);document.getElementById('quit').onclick=()=>{togglePause(false);showMenu()};
+document.getElementById('nextMission').onclick=()=>{document.getElementById('complete').classList.add('hidden');if(current>=missions.length-1){showMenu()}else{current++;startMission()}};
+addEventListener('keydown',e=>{keys[e.key.toLower]=true;if(e.key.toLower==='escape'&&mode==='game')togglePause(!paused);if(e.key.toLower==='r')reload()});addEventListener('keyup',e=>keys[e.key.toLower]=false);
+canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});canvas.addEventListener('mousedown',()=>mouse.down=true);addEventListener('mouseup',()=>mouse.down=false);
+function showMenu(){mode='menu';document.getElementById('menu').classList.remove('hidden');document.getElementById('hud').classList.add('hidden');document.getElementById('touch').classList.add('hidden');renderList()}
+function startMission(){mode='game';paused=false;document.getElementById('menu').classList.add('hidden');document.getElementById('hud').classList.remove('hidden');document.getElementById('touch').classList.toggle('hidden',!matchMedia('(pointer:coarse)').matches&&!matchMedia('(max-width:800px)').matches);initLevel();document.getElementById('zone').textContent=missions[current].zone;notice(missions[current].objective)}
+function togglePause(v){paused=v;document.getElementById('pause').classList.toggle('hidden',!v)}
+function initLevel(){bullets.length=enemies.length=props.length=pickups.length=0;kills=0;extraction=false;completed=false;
+player={x:180,y:700,r:18,angle:0,hp:100,shield:100,ammo:36,reserve:180,reloading:0,fire:0,sprint:false};
+// arena edges and tactical cover
+props.push({x:0,y:0,w:2200,h:40,t:'wall'},{x:0,y:1360,w:2200,h:40,t:'wall'},{x:0,y:0,w:40,h:1400,t:'wall'},{x:2160,y:0,w:40,h:1400,t:'wall'});
+const seed=current*37;for(let i=0;i<16;i++){let x=360+((i*317+seed*9)%1450),y=220+((i*247+seed*13)%880);props.push({x,y,w:80+(i%3)*30,h:55+(i%2)*30,t:i%4===0?'crate':'wall'})}
+for(let i=0;i<missions[current].kill+5;i++)spawnEnemy(950+Math.random()*1050,180+Math.random()*1080);
+spawnPickup(700,700);spawnPickup(1600,1100);updateUI()}
+function spawnEnemy(x,y){const elite=current>=3&&Math.random()<.28;enemies.push({x,y,r:elite?20:17,hp:elite?85:55,shield:elite?45:0,angle:0,fire:Math.random()*2,elite,dead:false,flash:0})}
+function spawnPickup(x,y){pickups.push({x,y,type:Math.random()<.5?'ammo':'shield',r:16})}
+function rects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function collidesCircle(p){for(const o of props)if(o.t==='wall'||o.t==='crate'){let nx=Math.max(o.x,Math.min(p.x,o.x+o.w)),ny=Math.max(o.y,Math.min(p.y,o.y+o.h));if((p.x-nx)**2+(p.y-ny)**2<p.r*p.r)return true}return p.x<p.r||p.y<p.r||p.x>2200-p.r||p.y>1400-p.r}
+function reload(){if(player.reloading||player.ammo===36||player.reserve<=0)return;player.reloading=1.25;notice('RELOADING')}
+function shoot(){if(player.fire>0||player.reloading||player.ammo<=0)return;if(player.ammo<=0){reload();return}player.ammo--;player.fire=.09;let a=player.angle;bullets.push({x:player.x+Math.cos(a)*24,y:player.y+Math.sin(a)*24,vx:Math.cos(a)*780,vy:Math.sin(a)*780,life:1,from:'player'});shake=3}
+function notice(t){const n=document.getElementById('notice');n.textContent=t;n.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove('show'),1800)}
+function hurtPlayer(dmg){if(player.shield>0){let s=Math.min(player.shield,dmg);player.shield-=s;dmg-=s}player.hp-=dmg;if(dmg>0)shake=10;const damage=document.getElementById('damage');damage.style.opacity='.7';damage.style.boxShadow='inset 0 0 80px #b80000';setTimeout(()=>{damage.style.opacity='0';damage.style.boxShadow='inset 0 0 0 red'},120);if(player.hp<=0){player.hp=100;player.shield=100;player.x=180;player.y=700;notice('CHECKPOINT RESTORED')}}
+function update(dt){time+=dt;if(paused)return;player.fire=Math.max(0,player.fire-dt);if(player.reloading>0){player.reloading-=dt;if(player.reloading<=0){let n=Math.min(36-player.ammo,player.reserve);player.ammo+=n;player.reserve-=n}}
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;let sp=(keys.shift?320:220);if(touchMove.active){dx=touchMove.dx;dy=touchMove.dy;len=Math.hypot(dx,dy)||1;sp=220}
+let ox=player.x,oy=player.y;player.x+=dx*sp*dt;if(collidesCircle(player))player.x=ox;player.y+=dy*sp*dt;if(collidesCircle(player))player.y=oy;
+let wx=mouse.x-wW/2+cam.x,wy=mouse.y-wH/2+cam.y; // unused mobile fallback
+if(touchLook.active)player.angle=touchLook.angle;else player.angle=Math.atan2(mouse.y-H/2,mouse.x-W/2);if(mouse.down||keys[' ']||touchFire)shoot();
+cam.x+=(player.x-W/2-cam.x)*.12;cam.y+=(player.y-H/2-cam.y)*.12;cam.x=Math.max(W/2,Math.min(2200-W/2,cam.x));cam.y=Math.max(H/2,Math.min(1400-H/2,cam.y));shake*=.82;
+for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<0){bullets.splice(i,1);continue}let hit=false;if(b.from==='player'){for(const e of enemies)if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<e.r){if(e.shield>0)e.shield-=34;else e.hp-=34;e.flash=.08;hit=true;if(e.hp<=0){e.dead=true;kills++;if(kills>=missions[current].kill&&!extraction){extraction=true;player.x=Math.max(player.x,180);notice('AREA SECURED — EXTRACT')}}break}}else if(Math.hypot(player.x-b.x,player.y-b.y)<player.r){hurtPlayer(6);hit=true}
+if(hit||collidesBullet(b.x,b.y))bullets.splice(i,1)}
+for(const e of enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);let d=Math.hypot(player.x-e.x,player.y-e.y),a=Math.atan2(player.y-e.y,player.x-e.x);e.angle=a;if(d<650){if(d>150){let ex=e.x,ey=e.y;e.x+=Math.cos(a)*((e.elite?75:62)*dt);if(collidesCircle({x:e.x,y:e.y,r:e.r}))e.x=ex;e.y+=Math.sin(a)*((e.elite?75:62)*dt);if(collidesCircle({x:e.x,y:e.y,r:e.r}))e.y=ey}e.fire-=dt;if(e.fire<=0&&d<520){e.fire=(e.elite?.7:1.1)+Math.random();let spread=(Math.random-.5)*.08;bullets.push({x:e.x,y:e.y,vx:Math.cos(a+spread)*460,vy:Math.sin(a+spread)*460,life:1.5,from:'enemy'})}}}
+for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead&&Math.random()<.01)enemies.splice(i,1);
+for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];if(Math.hypot(player.x-p.x,player.y-p.y)<45){if(p.type==='ammo')player.reserve=Math.min(240,player.reserve+72);else player.shield=Math.min(100,player.shield+45);pickups.splice(i,1);notice(p.type==='ammo'?'AMMO ACQUIRED':'SHIELD CHARGED')}}
+if(extraction&&Math.hypot(player.x-180,player.y-700)<110&&!completed){completed=true;progress=Math.max(progress,current+1);save();setTimeout(()=>{document.getElementById('completeText').textContent=current===missions.length-1?'The array is secure. Campaign complete.':`Proceed to ${missions[current+1].name}.`;document.getElementById('complete').classList.remove('hidden')},350)}
+updateUI()}
+const wW=()=>W,wH=()=>H;
+function collidesBullet(x,y){for(const o of props)if(o.t==='wall'||o.t==='crate')if(x>o.x&&x<o.x+o.w&&y>o.y&&y<o.y+o.h)return true;return x<0||y<0||x>2200||y>1400}
+function updateUI(){document.getElementById('ammo').textContent=player?player.ammo:36;document.getElementById('reserve').textContent=player?player.reserve:180;document.getElementById('health').style.width=(player?player.hp:100)+'%';document.getElementById('shield').style.width=(player?player.shield:100)+'%';document.getElementById('objective').textContent=extraction?'Return to extraction':'Neutralize hostile forces — '+kills+'/'+missions[current].kill}
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2-cam.x+(Math.random-.5)*shake,H/2-cam.y+(Math.random-.5)*shake);
+// ground
+ctx.fillStyle=current===2?'#171923':current===1?'#101922':'#17231f';ctx.fillRect(0,0,2200,1400);
+ctx.globalAlpha=.18;ctx.strokeStyle='#94b4af';ctx.lineWidth=1;for(let x=0;x<2200;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1400);ctx.stroke()}for(let y=0;y<1400;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(2200,y);ctx.stroke()}ctx.globalAlpha=1;
+// extraction
+ctx.save();ctx.translate(180,700);ctx.strokeStyle=extraction?'#ffd15c':'#557077';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,70+Math.sin(time*3)*8,0,Math.PI*2);ctx.stroke();ctx.rotate(time*.5);ctx.setLineDash([12,8]);ctx.beginPath();ctx.arc(0,0,48,0,Math.PI*2);ctx.stroke();ctx.restore();
+for(const o of props){if(o.t==='crate'){ctx.fillStyle='#5c6770';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.strokeStyle='#9aacb1';ctx.lineWidth=3;ctx.strokeRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#3a454a';ctx.fillRect(o.x+8,o.y+8,o.w-16,o.h-16)}else{ctx.fillStyle='#26343a';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#58676b';ctx.fillRect(o.x,o.y,o.w,8)}}
+for(const p of pickups){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(time);ctx.fillStyle=p.type==='ammo'?'#ffc45c':'#62d5ff';ctx.fillRect(-10,-10,20,20);ctx.restore()}
+for(const b of bullets){ctx.fillStyle=b.from==='player'?'#fff6a5':'#ff6575';ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill()}for(const e of enemies){if(e.dead){ctx.fillStyle='#243036';ctx.beginPath();ctx.arc(e.x,e.y,e.r*.7,0,7);ctx.fill();continue}ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.angle);ctx.fillStyle=e.flash?'#fff':e.elite?'#bbd89a':'#795f51';ctx.beginPath();ctx.ellipse(0,0,e.r,e.r*.8,0,0,7);ctx.fill();ctx.fillStyle='#111';ctx.fillRect(-4,-e.r-6,22,8);ctx.restore();if(e.shield>0){ctx.strokeStyle='#66d9ff88';ctx.beginPath();ctx.arc(e.x,e.y,e.r+5,0,7);ctx.stroke()}}
+ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle='#d8d6c9';ctx.beginPath();ctx.arc(0,0,player.r,0,7);ctx.fill();ctx.fillStyle='#3a686f';ctx.fillRect(2,-7,26,14);ctx.fillStyle='#a4c8cf';ctx.fillRect(20,-4,16,8);ctx.restore();ctx.restore();
+}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;if(mode==='game'&&!paused)update(dt);if(mode==='game')draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// touch controls
+let touchMove={active:false,dx:0,dy:0,id:null},touchLook={active:false,angle:0,id:null},touchFire=false;
+function bindStick(el,type){el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);if(type==='move'){touchMove.active=true;touchMove.id=e.pointerId}else{touchLook.active=true;touchLook.id=e.pointerId}});el.addEventListener('pointermove',e=>{let r=el.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);if(type==='move'){touchMove.dx=Math.max(-1,Math.min(1,x/45));touchMove.dy=Math.max(-1,Math.min(1,y/45))}else{touchLook.angle=Math.atan2(y,x)}});el.addEventListener('pointerup',()=>{if(type==='move'){touchMove.active=false;touchMove.dx=touchMove.dy=0}else{touchLook.active=false}})}
+bindStick(document.getElementById('moveStick'),'move');bindStick(document.getElementById('lookStick'),'look');
+document.getElementById('fireBtn').addEventListener('pointerdown',()=>touchFire=true);document.getElementById('fireBtn').addEventListener('pointerup',()=>touchFire=false);document.getElementById('reloadBtn').addEventListener('pointerdown',reload);
+})();
+</script>
+</body></html>
